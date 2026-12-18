@@ -22,6 +22,11 @@ jobs:
           files={'fixtures':'https://www.football-data.co.uk/fixtures.csv'}
           for c in ['I1','I2','E0','E1','SP1','SP2','D1','D2','F1','F2','N1','P1','B1','SC0','T1']:
               files[c]=f'https://www.football-data.co.uk/mmz4281/{season}/{c}.csv'
+          for old in range(y-4,y):
+              s=f'{old%100:02}{(old+1)%100:02}'
+              for c in ['I1','I2','E0','E1','SP1','SP2','D1','D2','F1','F2','N1','P1','B1','SC0','T1']:
+                  key=f'{c}-{s}'
+                  if not (p/(key+'.csv')).exists(): files[key]=f'https://www.football-data.co.uk/mmz4281/{s}/{c}.csv'
           status={}
           for k,u in files.items():
               try:
