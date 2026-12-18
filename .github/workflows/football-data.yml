@@ -1,0 +1,42 @@
+name: Refresh football data
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 */6 * * *'
+  push:
+    paths:
+      - '.github/workflows/football-data.yml'
+permissions:
+  contents: write
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download public CSV files
+        run: |
+          python - <<'PY'
+          import urllib.request, pathlib, datetime, json
+          p=pathlib.Path('data'); p.mkdir(exist_ok=True)
+          d=datetime.date.today(); y=d.year-(d.month<7); season=f'{y%100:02}{(y+1)%100:02}'
+          files={'fixtures':'https://www.football-data.co.uk/fixtures.csv'}
+          for c in ['I1','I2','E0','E1','SP1','SP2','D1','D2','F1','F2','N1','P1','B1','SC0','T1']:
+              files[c]=f'https://www.football-data.co.uk/mmz4281/{season}/{c}.csv'
+          status={}
+          for k,u in files.items():
+              try:
+                  req=urllib.request.Request(u,headers={'User-Agent':'FootballDataResearch/1.0'})
+                  with urllib.request.urlopen(req,timeout=25) as r: b=r.read()
+                  if b'Date' not in b[:2000] or b'HomeTeam' not in b[:2000]: raise ValueError('Not CSV')
+                  (p/(k+'.csv')).write_bytes(b); status[k]='ok'
+              except Exception as e: status[k]=str(e)
+          (p/'status.json').write_text(json.dumps({'updated':datetime.datetime.now(datetime.timezone.utc).isoformat(),'sources':status}))
+          print(status)
+          PY
+      - name: Save data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          git diff --cached --quiet || git commit -m "Refresh public football data"
+          git push
