@@ -32,7 +32,7 @@ jobs:
               s=f'{old%100:02}{(old+1)%100:02}'
               for c in ['I1','I2','E0','E1','SP1','SP2','D1','D2','F1','F2','N1','P1','B1','SC0','T1']:
                   key=f'{c}-{s}'
-                  if not (p/(key+'.csv')).exists(): files[key]=f'https://www.football-data.co.uk/mmz4281/{s}/{c}.csv'
+                  if old==y-1 or not (p/(key+'.csv')).exists(): files[key]=f'https://www.football-data.co.uk/mmz4281/{s}/{c}.csv'
           status={}
           for k,u in files.items():
               try:
@@ -41,6 +41,10 @@ jobs:
                   if b'Date' not in b[:2000] or b'HomeTeam' not in b[:2000]: raise ValueError('Not CSV')
                   (p/(k+'.csv')).write_bytes(b); status[k]='ok'
               except Exception as e: status[k]=str(e)
+          # Keep a season-keyed snapshot, including the final downloaded season.
+          for c in ['I1','I2','E0','E1','SP1','SP2','D1','D2','F1','F2','N1','P1','B1','SC0','T1']:
+              if status.get(c)=='ok':
+                  (p/(c+'-'+season+'.csv')).write_bytes((p/(c+'.csv')).read_bytes())
           import csv, unicodedata, re, concurrent.futures
           from zoneinfo import ZoneInfo
           mapping=dict(zip(['I1','I2','E0','E1','SP1','SP2','D1','D2','F1','F2','N1','P1','B1','SC0','T1'],['ita.1','ita.2','eng.1','eng.2','esp.1','esp.2','ger.1','ger.2','fra.1','fra.2','ned.1','por.1','bel.1','sco.1','tur.1']))
