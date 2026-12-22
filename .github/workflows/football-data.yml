@@ -35,6 +35,60 @@ jobs:
                   if b'Date' not in b[:2000] or b'HomeTeam' not in b[:2000]: raise ValueError('Not CSV')
                   (p/(k+'.csv')).write_bytes(b); status[k]='ok'
               except Exception as e: status[k]=str(e)
+          import csv, unicodedata, re, concurrent.futures
+          from zoneinfo import ZoneInfo
+          mapping=dict(zip(['I1','I2','E0','E1','SP1','SP2','D1','D2','F1','F2','N1','P1','B1','SC0','T1'],['ita.1','ita.2','eng.1','eng.2','esp.1','esp.2','ger.1','ger.2','fra.1','fra.2','ned.1','por.1','bel.1','sco.1','tur.1']))
+          def norm(s):
+              s=unicodedata.normalize('NFKD',s).encode('ascii','ignore').decode().lower()
+              return re.sub(r'[^a-z0-9]','',s)
+          aliases={'leedsunited':'leeds','brightonhovealbion':'brighton','afcbournemouth':'bournemouth','tottenhamhotspur':'tottenham','manchesterunited':'manunited','manchestercity':'mancity','newcastleunited':'newcastle','nottinghamforest':'nottmforest','sportingcp':'sporting','fcfamalicao':'famalicao','usavellino':'avellino','queensparkrangers':'qpr','westbromwichalbion':'westbrom','wolverhamptonwanderers':'wolves','sheffieldunited':'sheffieldunited','royalcharler oisc':'charleroi','royalcharleroisc':'charleroi','clubbrugge':'clubbrugge','cerclebruggeksv':'cerclebrugge','kvkortrijk':'kortrijk','kvcwesterlo':'westerlo','waaslandbeveren':'beveren','raallalouviere':'lalouviere','unionstgilloise':'stgilloise','standardliege':'standard','sinttruidense':'sttruiden','racinggenk':'genk','kaagent':'gent','kvmechelen':'mechelen','heartofmidlothian':'hearts','stjohnstone':'stjohnstone','asroma':'roma','acmilan':'milan','hellasverona':'verona','virtusentella':'entella'}
+          def read(path):
+              with path.open(encoding='utf-8-sig',newline='') as h:
+                  reader=csv.DictReader(h); return reader.fieldnames,list(reader)
+          fields, rows=read(p/'fixtures.csv')
+          teams={}
+          for code in mapping:
+              try:
+                  _, hist=read(p/(code+'.csv'))
+                  teams[code]={norm(r[k]):r[k] for r in hist for k in ('HomeTeam','AwayTeam') if r.get(k)}
+              except Exception: teams[code]={}
+          def resolve(code, team):
+              names=teams[code]
+              for key in ('displayName','shortDisplayName','name','location'):
+                  n=norm(team.get(key) or '')
+                  for candidate in (n,aliases.get(n,'')):
+                      if candidate in names: return names[candidate]
+              return None
+          def probe(task):
+              code,day=task
+              try:
+                  url=f'https://site.api.espn.com/apis/site/v2/sports/soccer/{mapping[code]}/scoreboard?dates={day:%Y%m%d}'
+                  with urllib.request.urlopen(url,timeout=20) as r: events=json.load(r).get('events',[])
+                  out=[]; skipped=0
+                  for e in events:
+                      c=e['competitions'][0]
+                      if c.get('status',{}).get('type',{}).get('state')!='pre': continue
+                      sides={t['homeAway']:resolve(code,t['team']) for t in c['competitors']}
+                      if not sides.get('home') or not sides.get('away'): skipped+=1; continue
+                      dt=datetime.datetime.fromisoformat(e['date'].replace('Z','+00:00')).astimezone(ZoneInfo('Europe/Rome'))
+                      out.append(dict(Div=code,Date=dt.strftime('%d/%m/%Y'),Time=dt.strftime('%H:%M'),HomeTeam=sides['home'],AwayTeam=sides['away']))
+                  return out,skipped,0
+              except Exception as e:
+                  print(code,day,str(e)); return [],0,1
+          def key(r):
+              return tuple(r.get(k) for k in ('Div','Date','HomeTeam','AwayTeam'))
+          seen={key(r) for r in rows}
+          added=skipped=errors=0
+          with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+              for found,miss,err in pool.map(probe,[(c,d+datetime.timedelta(days=i)) for c in mapping for i in range(15)]):
+                  skipped+=miss; errors+=err
+                  for r in found:
+                      if key(r) not in seen:
+                          rows.append(r); seen.add(key(r)); added+=1
+          with (p/'fixtures.csv').open('w',encoding='utf-8-sig',newline='') as h:
+              writer=csv.DictWriter(h,fieldnames=fields,extrasaction='ignore'); writer.writeheader(); writer.writerows(rows)
+          status['espn_calendar']={'added':added,'unmatched':skipped,'request_errors':errors}
+          print(status['espn_calendar'])
           (p/'status.json').write_text(json.dumps({'updated':datetime.datetime.now(datetime.timezone.utc).isoformat(),'sources':status}))
           print(status)
           PY
