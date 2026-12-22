@@ -64,30 +64,33 @@ jobs:
               try:
                   url=f'https://site.api.espn.com/apis/site/v2/sports/soccer/{mapping[code]}/scoreboard?dates={day:%Y%m%d}'
                   with urllib.request.urlopen(url,timeout=20) as r: events=json.load(r).get('events',[])
-                  out=[]; skipped=0
+                  out=[]; skipped=[]
                   for e in events:
                       c=e['competitions'][0]
                       if c.get('status',{}).get('type',{}).get('state')!='pre': continue
                       sides={t['homeAway']:resolve(code,t['team']) for t in c['competitors']}
-                      if not sides.get('home') or not sides.get('away'): skipped+=1; continue
+                      if not sides.get('home') or not sides.get('away'):
+                          skipped.append({'league':code,'date':str(day),'teams':[{'espn':t['team'].get('displayName'),'short':t['team'].get('shortDisplayName'),'matched':sides.get(t['homeAway'])} for t in c['competitors']]}); continue
                       dt=datetime.datetime.fromisoformat(e['date'].replace('Z','+00:00')).astimezone(ZoneInfo('Europe/Rome'))
                       out.append(dict(Div=code,Date=dt.strftime('%d/%m/%Y'),Time=dt.strftime('%H:%M'),HomeTeam=sides['home'],AwayTeam=sides['away']))
                   return out,skipped,0
               except Exception as e:
-                  print(code,day,str(e)); return [],0,1
+                  print(code,day,str(e)); return [],[],1
           def key(r):
               return tuple(r.get(k) for k in ('Div','Date','HomeTeam','AwayTeam'))
           seen={key(r) for r in rows}
-          added=skipped=errors=0
+          added=errors=0
+          skipped=[]
           with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
               for found,miss,err in pool.map(probe,[(c,d+datetime.timedelta(days=i)) for c in mapping for i in range(15)]):
-                  skipped+=miss; errors+=err
+                  skipped.extend(miss); errors+=err
                   for r in found:
                       if key(r) not in seen:
                           rows.append(r); seen.add(key(r)); added+=1
           with (p/'fixtures.csv').open('w',encoding='utf-8-sig',newline='') as h:
               writer=csv.DictWriter(h,fieldnames=fields,extrasaction='ignore'); writer.writeheader(); writer.writerows(rows)
-          status['espn_calendar']={'added':added,'unmatched':skipped,'request_errors':errors}
+          status['espn_calendar']={'added':added,'unmatched':len(skipped),'request_errors':errors}
+          (p/'espn-unmatched.json').write_text(json.dumps(skipped,ensure_ascii=False,indent=2))
           print(status['espn_calendar'])
           (p/'status.json').write_text(json.dumps({'updated':datetime.datetime.now(datetime.timezone.utc).isoformat(),'sources':status}))
           print(status)
