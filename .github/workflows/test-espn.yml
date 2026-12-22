@@ -1,0 +1,29 @@
+name: Test ESPN calendar
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/test-espn.yml'
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check upcoming calendars
+        run: |
+          python - <<'PY'
+          import urllib.request, json, datetime, concurrent.futures
+          today=datetime.date.today()
+          dates=today.strftime('%Y%m%d')+'-'+(today+datetime.timedelta(days=14)).strftime('%Y%m%d')
+          leagues=['ita.1','ita.2','eng.1','eng.2','esp.1','esp.2','ger.1','ger.2','fra.1','fra.2','ned.1','por.1','bel.1','sco.1','tur.1']
+          def check(league):
+              try:
+                  url=f'https://site.api.espn.com/apis/site/v2/sports/soccer/{league}/scoreboard?dates={dates}&limit=200'
+                  with urllib.request.urlopen(url,timeout=25) as r: data=json.load(r)
+                  events=data.get('events',[])
+                  return league, len(events), [(e.get('date'),e.get('name')) for e in events]
+              except Exception as e: return league, str(e)
+          with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+              for result in pool.map(check,leagues): print(json.dumps(result))
+          PY
