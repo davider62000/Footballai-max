@@ -1,1 +1,18 @@
-[]
+[
+  {
+    "league": "N1",
+    "date": "2027-01-08",
+    "teams": [
+      {
+        "espn": "FC Twente",
+        "short": "FC Twente",
+        "matched": null
+      },
+      {
+        "espn": "Fortuna Sittard",
+        "short": "Fortuna",
+        "matched": null
+      }
+    ]
+  }
+]
