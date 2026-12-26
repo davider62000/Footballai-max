@@ -1,5 +1,53 @@
 [
   {
+    "league": "D1",
+    "date": "2027-01-09",
+    "teams": [
+      {
+        "espn": "Eintracht Frankfurt",
+        "short": "Frankfurt",
+        "matched": null
+      },
+      {
+        "espn": "Schalke 04",
+        "short": "Schalke",
+        "matched": "Schalke 04"
+      }
+    ]
+  },
+  {
+    "league": "D1",
+    "date": "2027-01-09",
+    "teams": [
+      {
+        "espn": "FC Cologne",
+        "short": "Cologne",
+        "matched": null
+      },
+      {
+        "espn": "SC Freiburg",
+        "short": "Freiburg",
+        "matched": "Freiburg"
+      }
+    ]
+  },
+  {
+    "league": "D1",
+    "date": "2027-01-09",
+    "teams": [
+      {
+        "espn": "Borussia Mönchengladbach",
+        "short": "Gladbach",
+        "matched": null
+      },
+      {
+        "espn": "Bayern Munich",
+        "short": "Bayern",
+        "matched": "Bayern Munich"
+      }
+    ]
+  },
+  {
     "league": "N1",
     "date": "2027-01-08",
     "teams": [
@@ -11,6 +59,22 @@
       {
         "espn": "Fortuna Sittard",
         "short": "Fortuna",
+        "matched": null
+      }
+    ]
+  },
+  {
+    "league": "N1",
+    "date": "2027-01-09",
+    "teams": [
+      {
+        "espn": "PEC Zwolle",
+        "short": "PEC Zwolle",
+        "matched": null
+      },
+      {
+        "espn": "FC Utrecht",
+        "short": "FC Utrecht",
         "matched": null
       }
     ]
