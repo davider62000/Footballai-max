@@ -78,5 +78,53 @@
         "matched": null
       }
     ]
+  },
+  {
+    "league": "N1",
+    "date": "2027-01-10",
+    "teams": [
+      {
+        "espn": "NEC Nijmegen",
+        "short": "NEC",
+        "matched": null
+      },
+      {
+        "espn": "SC Cambuur",
+        "short": "Cambuur",
+        "matched": "Cambuur"
+      }
+    ]
+  },
+  {
+    "league": "N1",
+    "date": "2027-01-10",
+    "teams": [
+      {
+        "espn": "ADO Den Haag",
+        "short": "ADO Den Haag",
+        "matched": null
+      },
+      {
+        "espn": "Telstar",
+        "short": "Telstar",
+        "matched": "Telstar"
+      }
+    ]
+  },
+  {
+    "league": "N1",
+    "date": "2027-01-10",
+    "teams": [
+      {
+        "espn": "FC Groningen",
+        "short": "FC Groningen",
+        "matched": null
+      },
+      {
+        "espn": "Go Ahead Eagles",
+        "short": "Go Ahead Eagles",
+        "matched": "Go Ahead Eagles"
+      }
+    ]
   }
 ]
