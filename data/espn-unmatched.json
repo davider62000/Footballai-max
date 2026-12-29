@@ -48,6 +48,38 @@
     ]
   },
   {
+    "league": "D1",
+    "date": "2027-01-12",
+    "teams": [
+      {
+        "espn": "FC Augsburg",
+        "short": "Augsburg",
+        "matched": "Augsburg"
+      },
+      {
+        "espn": "Borussia Mönchengladbach",
+        "short": "Gladbach",
+        "matched": null
+      }
+    ]
+  },
+  {
+    "league": "D1",
+    "date": "2027-01-12",
+    "teams": [
+      {
+        "espn": "FC Cologne",
+        "short": "Cologne",
+        "matched": null
+      },
+      {
+        "espn": "Borussia Dortmund",
+        "short": "Dortmund",
+        "matched": "Dortmund"
+      }
+    ]
+  },
+  {
     "league": "N1",
     "date": "2027-01-08",
     "teams": [
