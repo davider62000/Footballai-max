@@ -80,6 +80,22 @@
     ]
   },
   {
+    "league": "D1",
+    "date": "2027-01-13",
+    "teams": [
+      {
+        "espn": "SV Elversberg",
+        "short": "Elversberg",
+        "matched": "Elversberg"
+      },
+      {
+        "espn": "Eintracht Frankfurt",
+        "short": "Frankfurt",
+        "matched": null
+      }
+    ]
+  },
+  {
     "league": "N1",
     "date": "2027-01-08",
     "teams": [
