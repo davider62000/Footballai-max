@@ -96,6 +96,22 @@
     ]
   },
   {
+    "league": "D2",
+    "date": "2027-01-15",
+    "teams": [
+      {
+        "espn": "SpVgg Greuther Fürth",
+        "short": "Greuther Furth",
+        "matched": "Greuther Furth"
+      },
+      {
+        "espn": "Karlsruher SC",
+        "short": "Karlsruher",
+        "matched": null
+      }
+    ]
+  },
+  {
     "league": "N1",
     "date": "2027-01-08",
     "teams": [
